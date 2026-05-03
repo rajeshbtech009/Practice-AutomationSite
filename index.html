@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QA Automation Practice Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #141720;
+      --border: #1f2535;
+      --accent: #00e5ff;
+      --accent2: #ff4d6d;
+      --accent3: #b8ff57;
+      --text: #c8d0e0;
+      --muted: #5a6480;
+      --white: #eef1f8;
+      --mono: 'Share Tech Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--accent);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header .logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    header .badge {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      background: var(--accent2);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+    nav {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+    nav a {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    nav a:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ── LAYOUT ── */
+    main { padding: 40px; max-width: 1400px; margin: 0 auto; }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .card:hover { border-color: var(--accent); transition: border-color 0.2s; }
+
+    /* ── FORM ELEMENTS ── */
+    label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 14px;
+      letter-spacing: 1px;
+    }
+    input[type="text"], input[type="email"], input[type="password"],
+    input[type="number"], input[type="date"], input[type="search"],
+    input[type="tel"], textarea, select {
+      width: 100%;
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,229,255,0.08);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    select option { background: #141720; }
+
+    /* ── BUTTONS ── */
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 9px 20px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 1px;
+    }
+    .btn-primary { background: var(--accent); color: #000; font-weight: 700; }
+    .btn-primary:hover { background: #00bcd4; }
+    .btn-danger  { background: var(--accent2); color: #fff; }
+    .btn-danger:hover { background: #e0354f; }
+    .btn-success { background: var(--accent3); color: #000; }
+    .btn-success:hover { background: #9de040; }
+    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .btn-outline:hover { background: rgba(0,229,255,0.08); }
+    .btn-disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+    .btn-loading { background: #1f2535; color: var(--accent); border: 1px solid var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── CHECKBOXES & RADIOS ── */
+    .check-group, .radio-group { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+    .check-item, .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    input[type="checkbox"], input[type="radio"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* ── TABLE ── */
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.82rem; }
+    thead tr { background: #1a1e2e; }
+    th { color: var(--accent); padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--accent); font-size: 0.72rem; letter-spacing: 1px; }
+    td { padding: 10px 16px; border-bottom: 1px solid var(--border); color: var(--text); }
+    tbody tr:hover { background: #1a1e2e; }
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.68rem;
+      letter-spacing: 1px;
+    }
+    .pass { background: rgba(184,255,87,0.15); color: var(--accent3); border: 1px solid var(--accent3); }
+    .fail { background: rgba(255,77,109,0.12); color: var(--accent2); border: 1px solid var(--accent2); }
+    .skip { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid var(--accent); }
+
+    /* ── ALERTS ── */
+    .alert {
+      padding: 12px 18px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      border-left: 4px solid;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-info    { background: rgba(0,229,255,0.07);  border-color: var(--accent);  color: var(--accent); }
+    .alert-success { background: rgba(184,255,87,0.07); border-color: var(--accent3); color: var(--accent3); }
+    .alert-error   { background: rgba(255,77,109,0.07); border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 32px;
+      width: 460px;
+      max-width: 95vw;
+    }
+    .modal-box h3 { color: var(--white); font-size: 1.1rem; margin-bottom: 12px; }
+    .modal-box p  { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 20px; }
+    .modal-close  { float: right; background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+
+    /* ── IFRAME / FRAMES ── */
+    .frame-wrapper {
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .frame-label {
+      background: #1a1e2e;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 6px 14px;
+      letter-spacing: 2px;
+    }
+    iframe { display: block; width: 100%; border: none; }
+
+    /* ── DRAG & DROP ── */
+    .drag-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: grab;
+      transition: all 0.2s;
+    }
+    .drag-zone.over { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.04); }
+    .drag-item {
+      display: inline-block;
+      background: #1f2535;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 16px;
+      margin: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      cursor: grab;
+      user-select: none;
+      color: var(--text);
+    }
+    .drag-item:active { cursor: grabbing; }
+    #drop-target {
+      min-height: 70px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── TOOLTIP ── */
+    [data-tooltip] { position: relative; cursor: help; }
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2535;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    [data-tooltip]:hover::after { opacity: 1; }
+
+    /* ── TABS ── */
+    .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 10px 20px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; font-family: var(--mono); font-size: 0.82rem; color: var(--text); }
+    .tab-panel.active { display: block; }
+
+    /* ── ACCORDION ── */
+    .accordion-item { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; overflow: hidden; }
+    .accordion-header {
+      width: 100%;
+      background: #1a1e2e;
+      border: none;
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 13px 18px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .accordion-header:hover { background: #1f2535; }
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 0 18px;
+    }
+    .accordion-body.open { max-height: 200px; padding: 14px 18px; }
+
+    /* ── PROGRESS ── */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 8px 0 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 20px;
+      transition: width 0.6s ease;
+    }
+
+    /* ── SLIDER ── */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      background: transparent;
+      margin: 10px 0;
+    }
+
+    /* ── TOAST ── */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 12px 20px;
+      border-radius: 6px;
+      animation: slideIn 0.3s ease;
+      min-width: 240px;
+    }
+    @keyframes slideIn { from { transform: translateX(60px); opacity:0; } to { transform: translateX(0); opacity:1; } }
+
+    /* ── SECTION DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+    /* ── ID BADGE ── */
+    .id-tag {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      background: #1a1e2e;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-left: 8px;
+    }
+
+    /* ── NEW WINDOW LINK ── */
+    .window-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent3);
+      text-decoration: none;
+      padding: 8px 16px;
+      border: 1px solid var(--accent3);
+      border-radius: 5px;
+      transition: all 0.2s;
+    }
+    .window-link:hover { background: rgba(184,255,87,0.08); }
+
+    /* ── OUTPUT BOX ── */
+    #output-log {
+      background: #070809;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent3);
+      min-height: 80px;
+      max-height: 160px;
+      overflow-y: auto;
+      margin-top: 16px;
+    }
+    #output-log .log-line { margin-bottom: 4px; }
+    #output-log .log-line::before { content: '> '; color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+  HEADER / NAV
+════════════════════════════════════════════════════════════ -->
+<header>
+  <span class="logo">QA Lab</span>
+  <span class="badge">AUTOMATION PRACTICE</span>
+  <nav>
+    <a href="#forms"      id="nav-forms">Forms</a>
+    <a href="#tables"     id="nav-tables">Tables</a>
+    <a href="#windows"    id="nav-windows">Windows</a>
+    <a href="#frames"     id="nav-frames">Frames</a>
+    <a href="#dynamic"    id="nav-dynamic">Dynamic</a>
+    <a href="#advanced"   id="nav-advanced">Advanced</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SECTION 1 — FORM ELEMENTS
+════════════════════════════════════════════════════════════ -->
+<section id="forms">
+  <p class="section-label">// 01</p>
+  <h2>Form Elements <span class="id-tag">id="forms"</span></h2>
+
+  <div class="grid-2">
+    <!-- Text Inputs -->
+    <div class="card" id="card-inputs">
+      <strong style="color:var(--white);font-size:0.9rem;">Text Inputs</strong>
+      <label for="txt-name">Full Name</label>
+      <input type="text"     id="txt-name"     name="name"     placeholder="Enter full name" data-testid="input-name"/>
+
+      <label for="txt-email">Email Address</label>
+      <input type="email"    id="txt-email"    name="email"    placeholder="user@example.com" data-testid="input-email"/>
+
+      <label for="txt-pass">Password</label>
+      <input type="password" id="txt-pass"     name="password" placeholder="••••••••"        data-testid="input-password"/>
+
+      <label for="txt-phone">Phone Number</label>
+      <input type="tel"      id="txt-phone"    name="phone"    placeholder="+91 98765 43210" data-testid="input-phone"/>
+
+      <label for="txt-num">Age (Number)</label>
+      <input type="number"   id="txt-num"      name="age"      min="1" max="120" placeholder="25" data-testid="input-age"/>
+
+      <label for="txt-date">Date of Birth</label>
+      <input type="date"     id="txt-date"     name="dob"      data-testid="input-dob"/>
+
+      <label for="txt-search">Search</label>
+      <input type="search"   id="txt-search"   name="search"   placeholder="Search test cases..." data-testid="input-search"/>
+
+      <label for="txt-area">Notes / Description</label>
+      <textarea id="txt-area" name="notes" rows="3" placeholder="Enter multiline text here..." data-testid="textarea-notes"></textarea>
+    </div>
+
+    <!-- Selects, Checkboxes, Radios -->
+    <div class="card" id="card-selects">
+      <strong style="color:var(--white);font-size:0.9rem;">Dropdowns &amp; Selections</strong>
+
+      <label for="sel-single">Single Select</label>
+      <select id="sel-single" name="framework" data-testid="select-framework">
+        <option value="">-- Choose Framework --</option>
+        <option value="selenium">Selenium WebDriver</option>
+        <option value="playwright">Playwright</option>
+        <option value="cypress">Cypress</option>
+        <option value="appium">Appium</option>
+        <option value="webdriver-io">WebdriverIO</option>
+      </select>
+
+      <label for="sel-multi">Multi Select <span style="font-size:0.65rem;color:var(--muted)">(Ctrl/Cmd+click)</span></label>
+      <select id="sel-multi" name="languages" multiple size="5" data-testid="select-languages">
+        <option value="java">Java</option>
+        <option value="typescript">TypeScript</option>
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python</option>
+        <option value="csharp">C#</option>
+      </select>
+
+      <label>Checkboxes</label>
+      <div class="check-group" id="check-group">
+        <label class="check-item"><input type="checkbox" id="chk-unit"  name="tests" value="unit"  data-testid="chk-unit"  /> Unit Tests</label>
+        <label class="check-item"><input type="checkbox" id="chk-api"   name="tests" value="api"   data-testid="chk-api"   checked/> API Tests</label>
+        <label class="check-item"><input type="checkbox" id="chk-e2e"   name="tests" value="e2e"   data-testid="chk-e2e"   checked/> E2E Tests</label>
+        <label class="check-item"><input type="checkbox" id="chk-perf"  name="tests" value="perf"  data-testid="chk-perf"  /> Perf Tests</label>
+        <label class="check-item"><input type="checkbox" id="chk-sec"   name="tests" value="sec"   data-testid="chk-sec"   disabled/> Security (disabled)</label>
+      </div>
+
+      <label>Radio Buttons</label>
+      <div class="radio-group" id="radio-group">
+        <label class="radio-item"><input type="radio" name="env" id="radio-dev"  value="dev"  data-testid="radio-dev" /> Dev</label>
+        <label class="radio-item"><input type="radio" name="env" id="radio-qa"   value="qa"   data-testid="radio-qa"  checked /> QA</label>
+        <label class="radio-item"><input type="radio" name="env" id="radio-stg"  value="stg"  data-testid="radio-stg"  /> Staging</label>
+        <label class="radio-item"><input type="radio" name="env" id="radio-prod" value="prod" data-testid="radio-prod" /> Production</label>
+      </div>
+
+      <label for="range-priority">Priority Level: <span id="range-val">5</span></label>
+      <input type="range" id="range-priority" min="1" max="10" value="5" data-testid="range-priority"
+             oninput="document.getElementById('range-val').textContent=this.value"/>
+
+      <label for="file-upload">File Upload</label>
+      <input type="file" id="file-upload" name="attachment" data-testid="input-file"
+             style="color:var(--muted);font-family:var(--mono);font-size:0.78rem;"/>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="card" id="card-buttons">
+    <strong style="color:var(--white);font-size:0.9rem;">Buttons</strong>
+    <div class="btn-group">
+      <button class="btn-primary"  id="btn-submit"  data-testid="btn-submit"  onclick="log('Submit clicked')">Submit</button>
+      <button class="btn-danger"   id="btn-reset"   data-testid="btn-reset"   onclick="resetForm()">Reset</button>
+      <button class="btn-success"  id="btn-save"    data-testid="btn-save"    onclick="log('Saved ✓')">Save</button>
+      <button class="btn-outline"  id="btn-cancel"  data-testid="btn-cancel"  onclick="log('Cancelled')">Cancel</button>
+      <button class="btn-disabled" id="btn-disabled" disabled data-testid="btn-disabled">Disabled</button>
+      <button class="btn-loading"  id="btn-loader"  data-testid="btn-loader"  onclick="simulateLoad(this)">Run Tests ▶</button>
+      <button class="btn-outline"  id="btn-double"  data-testid="btn-double"  ondblclick="log('Double-click detected!')">Double-Click Me</button>
+      <button class="btn-outline"  id="btn-right"   data-testid="btn-right"   oncontextmenu="event.preventDefault();log('Right-click / context menu!')">Right-Click Me</button>
+      <button class="btn-outline"  id="btn-hover"   data-testid="btn-hover"   data-tooltip="Selenium hover target">Hover Me</button>
+    </div>
+    <div id="output-log" aria-label="Action log" data-testid="output-log">
+      <div class="log-line">Action log initialised. Interact with elements above.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SECTION 2 — TABLES
+════════════════════════════════════════════════════════════ -->
+<section id="tables">
+  <p class="section-label">// 02</p>
+  <h2>Data Tables <span class="id-tag">id="tables"</span></h2>
+
+  <div class="card">
+    <table id="test-results-table" data-testid="table-results">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Test Case ID</th>
+          <th>Description</th>
+          <th>Module</th>
+          <th>Duration (ms)</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <tr id="row-1" data-testid="table-row-1">
+          <td>1</td><td>TC_001</td><td>Login with valid credentials</td><td>Auth</td><td>320</td>
+          <td><span class="status-badge pass">PASS</span></td>
+          <td><button class="btn-outline" style="padding:4px 10px;font-size:0.68rem" onclick="log('Details: TC_001')">View</button></td>
+        </tr>
+        <tr id="row-2" data-testid="table-row-2">
+          <td>2</td><td>TC_002</td><td>Login with invalid password</td><td>Auth</td><td>180</td>
+          <td><span class="status-badge pass">PASS</span></td>
+          <td><button class="btn-outline" style="padding:4px 10px;font-size:0.68rem" onclick="log('Details: TC_002')">View</button></td>
+        </tr>
+        <tr id="row-3" data-testid="table-row-3">
+          <td>3</td><td>TC_003</td><td>Search for product by keyword</td><td>Search</td><td>540</td>
+          <td><span class="status-badge fail">FAIL</span></td>
+          <td><button class="btn-outline" style="padding:4px 10px;font-size:0.68rem" onclick="log('Details: TC_003')">View</button></td>
+        </tr>
+        <tr id="row-4" data-testid="table-row-4">
+          <td>4</td><td>TC_004</td><td>Add item to cart</td><td>Cart</td><td>410</td>
+          <td><span class="status-badge pass">PASS</span></td>
+          <td><button class="btn-outline" style="padding:4px 10px;font-size:0.68rem" onclick="log('Details: TC_004')">View</button></td>
+        </tr>
+        <tr id="row-5" data-testid="table-row-5">
+          <td>5</td><td>TC_005</td><td>Checkout flow end-to-end</td><td>Checkout</td><td>1820</td>
+          <td><span class="status-badge skip">SKIP</span></td>
+          <td><button class="btn-outline" style="padding:4px 10px;font-size:0.68rem" onclick="log('Details: TC_005')">View</button></td>
+        </tr>
+        <tr id="row-6" data-testid="table-row-6">
+          <td>6</td><td>TC_006</td><td>Profile update with new avatar</td><td>Profile</td><td>690</td>
+          <td><span class="status-badge fail">FAIL</span></td>
+          <td><button class="btn-outline" style="padding:4px 10px;font-size:0.68rem" onclick="log('Details: TC_006')">View</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SECTION 3 — NEW WINDOW / POPUP / ALERT
+════════════════════════════════════════════════════════════ -->
+<section id="windows">
+  <p class="section-label">// 03</p>
+  <h2>Windows, Popups &amp; Alerts <span class="id-tag">id="windows"</span></h2>
+
+  <div class="grid-3">
+    <!-- New Window -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">New Window</strong>
+      <p style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin:10px 0;">Opens a new browser window/tab — practice window handle switching.</p>
+      <a href="about:blank" target="_blank" id="link-new-window" data-testid="link-new-window"
+         onclick="openNewWindow(event)" class="window-link">
+        ↗ Open New Window
+      </a><br/><br/>
+      <a href="#forms" target="_blank" id="link-new-tab" data-testid="link-new-tab" class="window-link">
+        ↗ Open New Tab (same page)
+      </a>
+    </div>
+
+    <!-- Modal / Dialog -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Modal Dialog</strong>
+      <p style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin:10px 0;">Custom modal overlay — practice waiting for element visibility.</p>
+      <div class="btn-group">
+        <button class="btn-primary" id="btn-open-modal" data-testid="btn-open-modal" onclick="openModal()">Open Modal</button>
+      </div>
+    </div>
+
+    <!-- JS Alerts -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Browser Dialogs</strong>
+      <p style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin:10px 0;">Trigger native browser dialogs — practice alert / confirm / prompt handling.</p>
+      <div class="btn-group">
+        <button class="btn-outline" id="btn-alert"   data-testid="btn-alert"   onclick="triggerAlert()">Alert</button>
+        <button class="btn-outline" id="btn-confirm" data-testid="btn-confirm" onclick="triggerConfirm()">Confirm</button>
+        <button class="btn-outline" id="btn-prompt"  data-testid="btn-prompt"  onclick="triggerPrompt()">Prompt</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="modal-overlay" data-testid="modal-overlay">
+  <div class="modal-box" id="modal-box" data-testid="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-close" id="btn-modal-close" data-testid="btn-modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+    <h3 id="modal-title">Test Execution Summary</h3>
+    <p>This modal simulates a dialog popup. Use Selenium <code>driver.switchTo().activeElement()</code> or Playwright <code>page.locator()</code> to interact with this overlay.</p>
+    <div class="btn-group">
+      <button class="btn-success" id="btn-modal-confirm" data-testid="btn-modal-confirm" onclick="closeModal();log('Modal confirmed ✓')">Confirm</button>
+      <button class="btn-danger"  id="btn-modal-cancel"  data-testid="btn-modal-cancel"  onclick="closeModal();log('Modal cancelled')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<hr class="divider"/>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SECTION 4 — IFRAMES / FRAMES
+════════════════════════════════════════════════════════════ -->
+<section id="frames">
+  <p class="section-label">// 04</p>
+  <h2>iFrames / Frames <span class="id-tag">id="frames"</span></h2>
+
+  <div class="grid-2">
+    <!-- Iframe with inline srcdoc -->
+    <div>
+      <div class="frame-wrapper">
+        <div class="frame-label">IFRAME #1 — id="iframe-form" &nbsp;|&nbsp; Practice: driver.switchTo().frame()</div>
+        <iframe id="iframe-form" name="frame-form" data-testid="iframe-form" height="260"
+          srcdoc="
+            <style>
+              body{margin:0;background:#0d0f14;font-family:monospace;padding:20px;color:#c8d0e0;}
+              input,button{display:block;width:100%;margin:8px 0;padding:9px 12px;border-radius:5px;border:1px solid #1f2535;background:#141720;color:#eef1f8;font-family:monospace;font-size:0.82rem;}
+              button{background:#00e5ff;color:#000;border:none;cursor:pointer;font-weight:700;}
+              button:hover{background:#00bcd4;}
+              label{font-size:0.7rem;color:#5a6480;display:block;margin-top:10px;letter-spacing:1px;}
+              h4{color:#00e5ff;margin-bottom:4px;font-size:0.9rem;}
+            </style>
+            <h4>⬡ NESTED IFRAME FORM</h4>
+            <label for='if-user'>Username</label>
+            <input type='text' id='if-user' placeholder='iframe username' data-testid='iframe-input-user'/>
+            <label for='if-pass'>Password</label>
+            <input type='password' id='if-pass' placeholder='iframe password' data-testid='iframe-input-pass'/>
+            <button id='if-btn' data-testid='iframe-btn-login' onclick='document.getElementById(\"if-msg\").textContent=\"Login attempted from iframe!\"'>Login</button>
+            <p id='if-msg' style='color:#b8ff57;font-size:0.75rem;margin-top:8px;'></p>
+          ">
+        </iframe>
+      </div>
+      <p style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);margin-top:8px;">
+        Selenium: <code style="color:var(--accent)">driver.switchTo().frame("iframe-form")</code><br/>
+        Playwright: <code style="color:var(--accent)">page.frameLocator("#iframe-form")</code>
+      </p>
+    </div>
+
+    <!-- Nested iframe -->
+    <div>
+      <div class="frame-wrapper">
+        <div class="frame-label">IFRAME #2 — id="iframe-nested" &nbsp;|&nbsp; Nested frame inside frame</div>
+        <iframe id="iframe-nested" name="frame-outer" data-testid="iframe-nested" height="260"
+          srcdoc="
+            <style>
+              body{margin:0;background:#0d0f14;padding:16px;font-family:monospace;color:#c8d0e0;}
+              iframe{border:1px solid #00e5ff;border-radius:4px;width:100%;}
+              h4{color:#ff4d6d;font-size:0.85rem;margin-bottom:8px;}
+              p{font-size:0.72rem;color:#5a6480;margin-bottom:8px;}
+            </style>
+            <h4>⬡ OUTER FRAME</h4>
+            <p>This frame contains another nested iframe below:</p>
+            <iframe id='iframe-inner' name='frame-inner' data-testid='iframe-inner' height='100'
+              srcdoc='
+                &lt;style&gt;body{margin:0;background:#141720;padding:14px;font-family:monospace;color:#b8ff57;}&lt;/style&gt;
+                &lt;p style=&quot;font-size:0.78rem&quot;&gt;⬡ INNER NESTED FRAME&lt;/p&gt;
+                &lt;input id=&quot;inner-input&quot; type=&quot;text&quot; placeholder=&quot;Input inside nested frame&quot; data-testid=&quot;inner-input&quot; style=&quot;width:90%;padding:6px 10px;background:#0d0f14;border:1px solid #b8ff57;border-radius:4px;color:#eef1f8;font-family:monospace;font-size:0.78rem;&quot;/&gt;
+              '>
+            </iframe>
+          ">
+        </iframe>
+      </div>
+      <p style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);margin-top:8px;">
+        Selenium: <code style="color:var(--accent)">driver.switchTo().frame("iframe-inner")</code> after switching to outer<br/>
+        Playwright: chain <code style="color:var(--accent)">.frameLocator()</code> calls
+      </p>
+    </div>
+  </div>
+
+  <!-- Frameset simulation note -->
+  <div class="alert alert-info" style="margin-top:20px;">
+    <span>ℹ</span>
+    <span><strong>Note:</strong> HTML5 deprecated <code>&lt;frameset&gt;</code>. Modern browsers use <code>&lt;iframe&gt;</code>. Both IDs above are valid Selenium / Playwright frame targets. Use <code>driver.switchTo().defaultContent()</code> to return to the main page.</span>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SECTION 5 — DYNAMIC / WAITS
+════════════════════════════════════════════════════════════ -->
+<section id="dynamic">
+  <p class="section-label">// 05</p>
+  <h2>Dynamic Elements &amp; Waits <span class="id-tag">id="dynamic"</span></h2>
+
+  <div class="grid-3">
+    <!-- Delayed element -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Delayed Appearance</strong>
+      <p style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin:10px 0 14px;">Element appears after 3 s — practice explicit waits.</p>
+      <button class="btn-primary" id="btn-trigger-delay" data-testid="btn-trigger-delay" onclick="triggerDelay()">Trigger (3s delay)</button>
+      <div id="delayed-element" data-testid="delayed-element"
+           style="display:none;margin-top:14px;padding:10px;border:1px solid var(--accent3);border-radius:5px;font-family:var(--mono);font-size:0.78rem;color:var(--accent3);">
+        ✓ Element is now visible! (id="delayed-element")
+      </div>
+    </div>
+
+    <!-- Skeleton / Loading -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Loading Skeleton</strong>
+      <p style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin:10px 0 14px;">Simulates async data load — practice waitForSelector.</p>
+      <button class="btn-outline" id="btn-load-data" data-testid="btn-load-data" onclick="loadData()">Load Data</button>
+      <div id="skeleton-box" data-testid="skeleton-box" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- Spinner -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Spinner / Overlay</strong>
+      <p style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin:10px 0 14px;">Covers page with overlay — practice waitForHidden.</p>
+      <button class="btn-outline" id="btn-spinner" data-testid="btn-spinner" onclick="showSpinner()">Show Spinner (2s)</button>
+      <div id="spinner-overlay" data-testid="spinner-overlay"
+           style="display:none;margin-top:14px;text-align:center;font-family:var(--mono);font-size:0.8rem;color:var(--accent);">
+        ⟳ Loading…
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts row -->
+  <div class="card" style="margin-top:0">
+    <strong style="color:var(--white);font-size:0.9rem;">Inline Alerts</strong>
+    <div style="margin-top:14px">
+      <div class="alert alert-info"    id="alert-info"    data-testid="alert-info">ℹ  Informational: Test suite is ready to run.</div>
+      <div class="alert alert-success" id="alert-success" data-testid="alert-success">✓  Success: 47 test cases passed successfully.</div>
+      <div class="alert alert-error"   id="alert-error"   data-testid="alert-error">✕  Error: 3 test cases failed. Check logs.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SECTION 6 — ADVANCED UI COMPONENTS
+════════════════════════════════════════════════════════════ -->
+<section id="advanced">
+  <p class="section-label">// 06</p>
+  <h2>Advanced Components <span class="id-tag">id="advanced"</span></h2>
+
+  <div class="grid-2">
+    <!-- Tabs -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Tabs</strong>
+      <div class="tabs" id="tab-container" style="margin-top:14px">
+        <button class="tab-btn active" id="tab-selenium"   data-testid="tab-selenium"   onclick="switchTab('selenium')">Selenium</button>
+        <button class="tab-btn"        id="tab-playwright" data-testid="tab-playwright" onclick="switchTab('playwright')">Playwright</button>
+        <button class="tab-btn"        id="tab-cucumber"   data-testid="tab-cucumber"   onclick="switchTab('cucumber')">Cucumber</button>
+      </div>
+      <div class="tab-panel active" id="panel-selenium"   data-testid="panel-selenium">Selenium WebDriver uses browser-native APIs. Key classes: WebDriver, WebElement, Actions, Select, Wait.</div>
+      <div class="tab-panel"        id="panel-playwright" data-testid="panel-playwright">Playwright supports Chromium, Firefox, WebKit. Uses async/await, auto-waits, and network interception.</div>
+      <div class="tab-panel"        id="panel-cucumber"   data-testid="panel-cucumber">Cucumber BDD uses Gherkin syntax (Given/When/Then). Integrates with TestNG, JUnit, Playwright, Selenium.</div>
+    </div>
+
+    <!-- Accordion -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Accordion</strong>
+      <div style="margin-top:14px">
+        <div class="accordion-item" id="acc-1" data-testid="accordion-1">
+          <button class="accordion-header" onclick="toggleAccordion('acc-1')">
+            <span>What is Page Object Model?</span><span>▼</span>
+          </button>
+          <div class="accordion-body">POM is a design pattern that creates an object repository for web elements. Each page has a corresponding class with element locators and methods.</div>
+        </div>
+        <div class="accordion-item" id="acc-2" data-testid="accordion-2">
+          <button class="accordion-header" onclick="toggleAccordion('acc-2')">
+            <span>Explicit vs Implicit Wait</span><span>▼</span>
+          </button>
+          <div class="accordion-body">Implicit wait polls the DOM for a set time. Explicit wait uses ExpectedConditions for fine-grained control. Never mix both in the same project.</div>
+        </div>
+        <div class="accordion-item" id="acc-3" data-testid="accordion-3">
+          <button class="accordion-header" onclick="toggleAccordion('acc-3')">
+            <span>Playwright Auto-Wait</span><span>▼</span>
+          </button>
+          <div class="accordion-body">Playwright auto-waits for elements to be actionable (visible, stable, enabled) before interacting. No need for manual waits in most cases.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bars -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Progress Bars</strong>
+      <div style="margin-top:14px">
+        <label style="margin-top:0">Unit Tests — 92%</label>
+        <div class="progress-bar" id="prog-unit" data-testid="progress-unit">
+          <div class="progress-fill" style="width:92%;background:var(--accent3)"></div>
+        </div>
+        <label style="margin-top:0">Integration — 75%</label>
+        <div class="progress-bar" id="prog-int" data-testid="progress-int">
+          <div class="progress-fill" style="width:75%;background:var(--accent)"></div>
+        </div>
+        <label style="margin-top:0">E2E Tests — 48%</label>
+        <div class="progress-bar" id="prog-e2e" data-testid="progress-e2e">
+          <div class="progress-fill" style="width:48%;background:var(--accent2)"></div>
+        </div>
+      </div>
+      <button class="btn-outline" style="margin-top:10px" data-testid="btn-run-progress" onclick="animateProgress()">Animate Bars</button>
+    </div>
+
+    <!-- Drag and Drop -->
+    <div class="card">
+      <strong style="color:var(--white);font-size:0.9rem;">Drag &amp; Drop</strong>
+      <p style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin:10px 0;">Drag items from the source to the target zone.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+        <div id="drag-source" data-testid="drag-source">
+          <div class="drag-item" draggable="true" id="drag-1" data-testid="drag-item-1" ondragstart="onDragStart(event)">TC_001</div>
+          <div class="drag-item" draggable="true" id="drag-2" data-testid="drag-item-2" ondragstart="onDragStart(event)">TC_002</div>
+          <div class="drag-item" draggable="true" id="drag-3" data-testid="drag-item-3" ondragstart="onDragStart(event)">TC_003</div>
+        </div>
+        <div class="drag-zone" id="drop-target" data-testid="drop-target"
+             style="flex:1;min-width:120px"
+             ondragover="event.preventDefault();this.classList.add('over')"
+             ondragleave="this.classList.remove('over')"
+             ondrop="onDrop(event)">
+          Drop here
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shadow DOM note -->
+  <div class="card" style="margin-bottom:0">
+    <strong style="color:var(--white);font-size:0.9rem;">Shadow DOM Element</strong>
+    <p style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin:10px 0;">Custom Web Component with Shadow DOM — practice <code>shadowRoot</code> access in Playwright.</p>
+    <div id="shadow-host" data-testid="shadow-host"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ── TOAST CONTAINER ── -->
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════════════════════════
+  JAVASCRIPT
+═══════════════════════════════════════════════════════════════ -->
+<script>
+  // ── Logging ──
+  function log(msg) {
+    const box = document.getElementById('output-log');
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.textContent = msg;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+    showToast(msg);
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  // ── Reset form ──
+  function resetForm() {
+    document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select')
+      .forEach(el => el.value = '');
+    log('Form reset');
+  }
+
+  // ── Simulate load button ──
+  function simulateLoad(btn) {
+    btn.textContent = '⟳ Running…';
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = '✓ Done'; btn.disabled = false; log('Tests completed'); }, 2500);
+  }
+
+  // ── Modal ──
+  function openModal()  { document.getElementById('modal-overlay').classList.add('active'); log('Modal opened'); }
+  function closeModal() { document.getElementById('modal-overlay').classList.remove('active'); }
+
+  // ── New Window ──
+  function openNewWindow(e) {
+    e.preventDefault();
+    const w = window.open('', '_blank', 'width=600,height=400,top=100,left=200');
+    w.document.write(`
+      <html><head><title>New Window — QA Lab</title>
+      <style>body{background:#0d0f14;color:#c8d0e0;font-family:monospace;padding:30px;}
+        h2{color:#00e5ff;}input{display:block;width:80%;margin:10px 0;padding:8px;background:#141720;border:1px solid #1f2535;color:#eef1f8;border-radius:4px;}
+        button{padding:8px 16px;background:#00e5ff;color:#000;border:none;border-radius:4px;cursor:pointer;font-family:monospace;}
+      </style></head><body>
+        <h2>⬡ New Window Handle</h2>
+        <p id="win-info">This is a new browser window. Practice <code>driver.getWindowHandles()</code>.</p>
+        <input type="text" id="new-win-input" placeholder="Type here in new window" data-testid="new-win-input"/>
+        <button id="new-win-btn" data-testid="new-win-btn" onclick="document.getElementById('new-win-info').textContent='Button clicked in new window!'">Click Me</button>
+        <p id="new-win-info" data-testid="new-win-info"></p>
+      </body></html>`);
+    log('New window opened — switch handle');
+  }
+
+  // ── Browser dialogs ──
+  function triggerAlert()   { alert('This is a Selenium/Playwright alert! Use driver.switchTo().alert()'); log('Alert accepted'); }
+  function triggerConfirm() { const r = confirm('Confirm dialog — OK or Cancel?'); log('Confirm result: ' + r); }
+  function triggerPrompt()  { const v = prompt('Enter test data:', 'default_value'); log('Prompt value: ' + (v || 'dismissed')); }
+
+  // ── Delayed element ──
+  function triggerDelay() {
+    const el = document.getElementById('delayed-element');
+    el.style.display = 'none';
+    log('Waiting 3 s for element…');
+    setTimeout(() => { el.style.display = 'block'; log('Delayed element appeared'); }, 3000);
+  }
+
+  // ── Skeleton load ──
+  function loadData() {
+    const box = document.getElementById('skeleton-box');
+    box.innerHTML = '<div style="font-family:var(--mono);font-size:0.75rem;color:var(--accent)">⟳ Fetching data…</div>';
+    setTimeout(() => {
+      box.innerHTML = `<div data-testid="loaded-data" style="font-family:var(--mono);font-size:0.78rem;color:var(--accent3);border:1px solid var(--accent3);border-radius:5px;padding:10px;">
+        ✓ Data loaded!<br/>Items: 42 &nbsp;|&nbsp; Pass: 39 &nbsp;|&nbsp; Fail: 3
+      </div>`;
+      log('Data loaded asynchronously');
+    }, 2000);
+  }
+
+  // ── Spinner ──
+  function showSpinner() {
+    const s = document.getElementById('spinner-overlay');
+    s.style.display = 'block';
+    setTimeout(() => { s.style.display = 'none'; log('Spinner hidden'); }, 2000);
+  }
+
+  // ── Tabs ──
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+    log('Tab switched: ' + name);
+  }
+
+  // ── Accordion ──
+  function toggleAccordion(id) {
+    const body = document.querySelector('#' + id + ' .accordion-body');
+    body.classList.toggle('open');
+  }
+
+  // ── Progress ──
+  function animateProgress() {
+    const bars = [
+      { el: document.querySelector('#prog-unit .progress-fill'),  target: Math.floor(Math.random()*40+60) },
+      { el: document.querySelector('#prog-int .progress-fill'),   target: Math.floor(Math.random()*40+50) },
+      { el: document.querySelector('#prog-e2e .progress-fill'),   target: Math.floor(Math.random()*50+30) },
+    ];
+    bars.forEach(b => { b.el.style.width = b.target + '%'; });
+    log('Progress bars animated');
+  }
+
+  // ── Drag & Drop ──
+  let dragged;
+  function onDragStart(e) { dragged = e.target; log('Dragging: ' + e.target.id); }
+  function onDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('over');
+    if (dragged) { e.currentTarget.appendChild(dragged); log('Dropped: ' + dragged.id); dragged = null; }
+  }
+
+  // ── Shadow DOM ──
+  const host = document.getElementById('shadow-host');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.innerHTML = `
+    <style>
+      :host { display:block; }
+      .shadow-card { background:#141720; border:1px solid #00e5ff; border-radius:6px; padding:14px; }
+      input { width:100%; padding:8px; background:#0d0f14; border:1px solid #1f2535; color:#eef1f8; font-family:monospace; font-size:0.8rem; border-radius:4px; margin:6px 0; }
+      button { padding:8px 16px; background:#00e5ff; color:#000; border:none; border-radius:4px; cursor:pointer; font-family:monospace; font-weight:700; }
+      p { font-family:monospace; font-size:0.72rem; color:#5a6480; margin-bottom:8px; }
+    </style>
+    <div class="shadow-card">
+      <p>⬡ Shadow DOM — access via <code>element.shadowRoot</code> in JS or Playwright's <code>locator(':host >> input')</code></p>
+      <input type="text" id="shadow-input" placeholder="Shadow DOM input" data-testid="shadow-input"/>
+      <button id="shadow-btn" onclick="this.nextElementSibling.textContent='Shadow button clicked!'">Shadow Button</button>
+      <p id="shadow-output" style="color:#b8ff57;margin-top:8px;"></p>
+    </div>`;
+</script>
+
+</body>
+</html>
